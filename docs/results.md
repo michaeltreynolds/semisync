@@ -101,6 +101,10 @@ measurement with the integral capped.
 underruns, no resyncs, error within 1.04 ms, correction within 224 ppm. Reported as "awesome". The
 wired offset (237 ms) was taken from earlier sessions, not measured for this one.
 
+The Bluetooth speaker then ran out of battery. It logged four resyncs between 334 and 339 seconds
+and disconnected at about 346 seconds, so those belong to the failing link. The wired speakers
+carried on alone to the end of the 15-minute run with no underruns or resyncs.
+
 ## Things that went wrong
 
 - **A bad start with two Bluetooth speakers.** In the first two-speaker run, both consumed audio
