@@ -4,7 +4,7 @@ namespace SemiSync.Core;
 public sealed class SyncSettings
 {
     /// <summary>Delay every output is held at, from capture to the device's buffer, in milliseconds.</summary>
-    public double TargetMs { get; set; } = 100;
+    public double TargetMs { get; set; } = 120;
 
     /// <summary>Proportional gain: rate correction per second of delay error.</summary>
     public double Kp { get; set; } = 0.2;
@@ -15,8 +15,11 @@ public sealed class SyncSettings
     /// <summary>Largest speed change the watcher may apply, in parts per million (3000 ppm is about 5 cents of pitch).</summary>
     public double MaxPpm { get; set; } = 3000;
 
+    /// <summary>Largest steady clock mismatch the integral term is allowed to learn, in parts per million.</summary>
+    public double MaxClockPpm { get; set; } = 500;
+
     /// <summary>If the delay error exceeds this, jump straight back to the target instead of gliding (audible click).</summary>
-    public double ResyncMs { get; set; } = 30;
+    public double ResyncMs { get; set; } = 12;
 
     /// <summary>Smoothing applied to the delay measurement before the controller sees it.</summary>
     public double FilterSeconds { get; set; } = 0.5;

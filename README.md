@@ -39,14 +39,30 @@ Verified so far:
   between them stayed at 4.2 to 4.7 ms for five minutes, then about 3.5 ms in the last minute.
   No drift, so a fixed offset should cover it.
 
+- Three outputs at once, two Bluetooth speakers plus wired speakers (2026-12-30): two minutes with
+  no underruns; after `--auto-offset` the microphone heard all three within about 1.5 ms. Both
+  Bluetooth speakers were asleep at the start and were picked up automatically when they woke.
+- Live audio captured by loopback from a virtual device, playing an audiobook to one Bluetooth
+  speaker plus wired speakers (2026-12-30): five minutes with no underruns or resyncs, both outputs
+  within about 1 ms of target, and in sync by ear.
+
 Observed along the way:
 
+- The first live-audio run (two Bluetooth speakers) stalled once, 28 s in: both outputs fell about
+  25 ms behind together, and the listener heard them go out of sync and then jump back. The cause
+  was not identified (a CPU burst from a diagnostic run at that moment, or a Bluetooth hiccup). It
+  led to three changes: audio threads now run under the multimedia scheduler, the device buffer
+  went from 30 to 60 ms (and the target from 100 to 120 ms), and recovery now jumps back on the
+  unfiltered measurement with the integral capped. The stall did not recur in the next run.
+- The offset between two identical Bluetooth speakers changes from one connection to the next
+  (4.5 ms in one session, under 1 ms in another), so it must be calibrated per connection.
+- In live mode there is no acoustic feedback: the microphone measurement needs the test signal.
+  A mismatch that arises inside the speakers is invisible while real audio is playing.
 - An earlier two-minute run with the same two Bluetooth speakers started badly: for about 20 s both
   consumed audio slower than real time (rate correction pinned at its limit, five resyncs each),
   and arrival latency began near 720 ms and was still falling two minutes later. It did not happen
   in the six-minute run. Cause unknown; possibly the Bluetooth links had only just been released by
-  another program. Startup with several Bluetooth outputs needs more testing, and the controller's
-  integrator winds up badly when the rate limit is hit.
+  another program. Startup with several Bluetooth outputs needs more testing.
 
 - The Bluetooth speaker took about 8 s after its stream started to settle (its latency rose by
   roughly 9 ms), then wandered in a sawtooth of about 1 ms. That happens inside the speaker and is
@@ -54,9 +70,9 @@ Observed along the way:
 - The speaker's amplifier mutes during silence, so the test signal carries a quiet steady tone.
 - Voicemeeter opens its outputs exclusively; a device it holds cannot be opened here.
 
-Not yet verified: runs longer than six minutes, start-up behaviour with several Bluetooth outputs, capturing
-live audio from a device (the listening tests so far used a file and the test signal), and how it
-sounds to a person. Those are the next experiments.
+Not yet verified: runs longer than about six minutes, start-up behaviour with several Bluetooth
+outputs, live audio on two Bluetooth speakers since the fixes above, and headphones. Those are the
+next experiments.
 
 Known limits:
 

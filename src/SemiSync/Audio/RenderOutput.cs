@@ -59,6 +59,7 @@ public sealed class RenderOutput : IDisposable
         var render = _client.AudioRenderClient;
         int channels = _format.Channels;
         double rate = _format.SampleRate;
+        IntPtr mmcss = Mmcss.Enter();
         try
         {
             while (!_stop)
@@ -84,6 +85,7 @@ public sealed class RenderOutput : IDisposable
             Error = ex.Message;
             Failed = true;
         }
+        finally { Mmcss.Leave(mmcss); }
     }
 
     public void Dispose()

@@ -11,7 +11,7 @@ public sealed class EngineOptions
     public string SourcePattern { get; set; } = "Voicemeeter Input";
     public List<OutputSpec> Outputs { get; } = new();
     public SyncSettings Sync { get; } = new();
-    public int DeviceBufferMs { get; set; } = 30;
+    public int DeviceBufferMs { get; set; } = 60;
     public bool Silent { get; set; }
 
     /// <summary>Replace the captured audio with chirps that the outputs take turns playing.</summary>

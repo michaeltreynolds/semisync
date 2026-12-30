@@ -22,6 +22,7 @@ public sealed class OutputChannel
     private double _correction;   // relative speed change, e.g. 1e-4 = +100 ppm
     private double _lastTime;
     private int _warm;
+    private int _stepCount;
     private int _epoch = -1;
     private double _offsetMs;
 
@@ -128,17 +129,32 @@ public sealed class OutputChannel
             double alpha = 1 - Math.Exp(-dt / s.FilterSeconds);
             _delayFiltered += alpha * (delay - _delayFiltered);
             double errSeconds = (_delayFiltered - target) / _srcRate;
+            double maxCorr = s.MaxPpm * 1e-6;
+            double resync = s.ResyncMs * 0.001;
 
-            if (Math.Abs(errSeconds) > s.ResyncMs * 0.001)
+            // A stall (the device or this thread stopped for a moment) shows up as a sudden step in
+            // the unfiltered delay. Gliding back from that takes many seconds at an audible pitch
+            // change, so once the step has been seen a few callbacks running, jump straight back.
+            double rawErrSeconds = (delay - target) / _srcRate;
+            _stepCount = Math.Abs(rawErrSeconds) > resync ? _stepCount + 1 : 0;
+
+            if (_stepCount >= 3 || Math.Abs(errSeconds) > resync)
             {
-                Snap(target);
+                // Jump by the current measurement, not the filtered one, which lags behind a step.
+                SetReadPosition(_readInt + _readFrac + (delay - target));
+                _delayFiltered = target;
+                _stepCount = 0;
+                _correction = Math.Clamp(s.Ki * _integral, -maxCorr, maxCorr);
                 Resyncs++;
             }
             else
             {
-                double maxCorr = s.MaxPpm * 1e-6;
-                double integralLimit = s.Ki > 0 ? maxCorr / s.Ki : 0;
-                _integral = Math.Clamp(_integral + errSeconds * dt, -integralLimit, integralLimit);
+                // The integral only has to learn a device's clock offset, which is never large.
+                // Capping it, and not growing it while the output is already at its limit, stops it
+                // winding up during a disturbance and overshooting afterwards.
+                double integralLimit = s.Ki > 0 ? Math.Min(maxCorr, s.MaxClockPpm * 1e-6) / s.Ki : 0;
+                if (Math.Abs(s.Kp * errSeconds + s.Ki * _integral) < maxCorr)
+                    _integral = Math.Clamp(_integral + errSeconds * dt, -integralLimit, integralLimit);
                 // Too far behind (positive error) means read faster.
                 _correction = Math.Clamp(s.Kp * errSeconds + s.Ki * _integral, -maxCorr, maxCorr);
             }

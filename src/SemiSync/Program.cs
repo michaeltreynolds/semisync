@@ -19,8 +19,8 @@ internal static class Program
         Options:
           --source <name>     Device to capture from (default "Voicemeeter Input").
           --file <file.wav>   Play a WAV file on a loop instead of capturing a device.
-          --target <ms>       Delay every output is held at (default 100).
-          --buffer <ms>       Device buffer size (default 30).
+          --target <ms>       Delay every output is held at (default 120).
+          --buffer <ms>       Device buffer size (default 60).
           --silent            Run the full pipeline but output silence, for measuring without being heard.
           --test-signal       Play a chirp once a second instead of the captured audio; outputs take turns.
           --measure           With the test signal, time each output's chirp using the microphone.

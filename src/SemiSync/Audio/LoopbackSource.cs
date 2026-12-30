@@ -89,6 +89,7 @@ public sealed class LoopbackSource : IAudioSource
         float[] stereo = new float[4096];
         long written = 0;
         bool? useDeviceTime = null;
+        IntPtr mmcss = Mmcss.Enter();
 
         try
         {
@@ -141,6 +142,7 @@ public sealed class LoopbackSource : IAudioSource
         {
             Error = ex.Message;
         }
+        finally { Mmcss.Leave(mmcss); }
     }
 
     public void Dispose()
