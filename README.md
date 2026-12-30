@@ -4,7 +4,8 @@ Play what Windows is playing on several output devices at once, held in step: tw
 speakers, Bluetooth plus wired speakers, or all of them together.
 
 semisync is a working prototype, free and open source under the [MIT licence](LICENSE). It is a
-command-line tool for Windows that uses the standard audio API and needs no driver of its own.
+command-line tool for Windows, plus a small tray application. It uses the standard audio API and
+needs no driver of its own.
 
 ## Why it exists
 
