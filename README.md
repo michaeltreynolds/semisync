@@ -34,7 +34,19 @@ Verified so far:
   no underruns on either; `--auto-offset` settled on delaying the wired speakers by about 234 ms,
   after which the microphone heard both within about 1 ms of each other.
 
+- Two identical Bluetooth speakers together (2026-12-30, one six-minute run, no microphone
+  correction): no underruns or resyncs; each speaker's arrival time wobbled about 1 ms; the gap
+  between them stayed at 4.2 to 4.7 ms for five minutes, then about 3.5 ms in the last minute.
+  No drift, so a fixed offset should cover it.
+
 Observed along the way:
+
+- An earlier two-minute run with the same two Bluetooth speakers started badly: for about 20 s both
+  consumed audio slower than real time (rate correction pinned at its limit, five resyncs each),
+  and arrival latency began near 720 ms and was still falling two minutes later. It did not happen
+  in the six-minute run. Cause unknown; possibly the Bluetooth links had only just been released by
+  another program. Startup with several Bluetooth outputs needs more testing, and the controller's
+  integrator winds up badly when the rate limit is hit.
 
 - The Bluetooth speaker took about 8 s after its stream started to settle (its latency rose by
   roughly 9 ms), then wandered in a sawtooth of about 1 ms. That happens inside the speaker and is
@@ -42,7 +54,7 @@ Observed along the way:
 - The speaker's amplifier mutes during silence, so the test signal carries a quiet steady tone.
 - Voicemeeter opens its outputs exclusively; a device it holds cannot be opened here.
 
-Not yet verified: two Bluetooth speakers together, runs longer than a couple of minutes, capturing
+Not yet verified: runs longer than six minutes, start-up behaviour with several Bluetooth outputs, capturing
 live audio from a device (the listening tests so far used a file and the test signal), and how it
 sounds to a person. Those are the next experiments.
 
