@@ -105,6 +105,21 @@ The Bluetooth speaker then ran out of battery. It logged four resyncs between 33
 and disconnected at about 346 seconds, so those belong to the failing link. The wired speakers
 carried on alone to the end of the 15-minute run with no underruns or resyncs.
 
+## Tray application
+
+Checked on 2026-12-30 without playing audio, because the PC was in use for a film:
+
+- Device detection: with one Bluetooth headset connected, the wired speakers and the headset's
+  stereo endpoint were offered, the headset was marked as Bluetooth, and its hands-free endpoint and
+  the virtual devices were left out.
+- Decisions, in a dry run: headset ticked gave "direct"; headset and speakers ticked gave
+  "together"; a tick for a speaker that was switched off gave no action.
+- The device window draws correctly at 100% scaling.
+
+Not checked: changing the Windows output for real, starting the engine from the tray application,
+the window appearing when a device connects, standing aside when the output is changed elsewhere,
+restoring the output afterwards, and start with Windows.
+
 ## Things that went wrong
 
 - **A bad start with two Bluetooth speakers.** In the first two-speaker run, both consumed audio

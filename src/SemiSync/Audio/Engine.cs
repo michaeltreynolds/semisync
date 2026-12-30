@@ -4,11 +4,25 @@ using SemiSync.Core;
 namespace SemiSync.Audio;
 
 /// <summary>An output to play on: any active device whose name contains <see cref="Pattern"/>.</summary>
-public sealed record OutputSpec(string Pattern, double OffsetMs);
+/// <summary>
+/// When <see cref="DeviceId"/> is given it selects exactly that device and the pattern is ignored;
+/// identical devices share a name, so a program that knows the id should use it.
+/// </summary>
+public sealed record OutputSpec(string Pattern, double OffsetMs, string? DeviceId = null)
+{
+    public bool Matches(MMDevice device) => DeviceId is not null
+        ? DeviceId == device.ID
+        : device.FriendlyName.Contains(Pattern, StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed class EngineOptions
 {
     public string SourcePattern { get; set; } = "Voicemeeter Input";
+
+    /// <summary>Capture from exactly this device, ignoring <see cref="SourcePattern"/>.</summary>
+    public string? SourceDeviceId { get; set; }
+
+    /// <summary>May be changed while running; <see cref="Engine.Rescan"/> applies the change.</summary>
     public List<OutputSpec> Outputs { get; } = new();
     public SyncSettings Sync { get; } = new();
     public int DeviceBufferMs { get; set; } = 60;
@@ -59,7 +73,7 @@ public sealed class Engine : IDisposable
         else
         {
             var sourceDevice = ActiveRenderDevices(_enumerator)
-                .FirstOrDefault(d => d.FriendlyName.Contains(_options.SourcePattern, StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(d => _options.SourceDeviceId is not null ? d.ID == _options.SourceDeviceId : d.FriendlyName.Contains(_options.SourcePattern, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException($"No active playback device matches source '{_options.SourcePattern}'.");
             _source = new LoopbackSource(sourceDevice);
         }
@@ -80,9 +94,10 @@ public sealed class Engine : IDisposable
         for (int i = _outputs.Count - 1; i >= 0; i--)
         {
             var o = _outputs[i];
-            if (!o.Failed) continue;
-            Log?.Invoke($"stopped: {o.Name} ({o.Error})");
-            _offsets[o.DeviceId] = o.Channel.OffsetMs;
+            bool wanted = _options.Outputs.Any(s => s.DeviceId is not null ? s.DeviceId == o.DeviceId : o.Name.Contains(s.Pattern, StringComparison.OrdinalIgnoreCase));
+            if (!o.Failed && wanted) continue;
+            Log?.Invoke(o.Failed ? $"stopped: {o.Name} ({o.Error})" : $"removed: {o.Name}");
+            if (o.Failed) _offsets[o.DeviceId] = o.Channel.OffsetMs; else _offsets.Remove(o.DeviceId);
             o.Dispose();
             _outputs.RemoveAt(i);
             changed = true;
@@ -92,8 +107,7 @@ public sealed class Engine : IDisposable
         {
             if (device.ID == _source.DeviceId) continue;
             if (_outputs.Any(o => o.DeviceId == device.ID)) continue;
-            var spec = _options.Outputs.FirstOrDefault(s =>
-                device.FriendlyName.Contains(s.Pattern, StringComparison.OrdinalIgnoreCase));
+            var spec = _options.Outputs.FirstOrDefault(s => s.Matches(device));
             if (spec is null) continue;
 
             try

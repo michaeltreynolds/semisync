@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace SemiSync.Audio;
 
 /// <summary>The one time base everything is measured on: Windows' performance counter, in seconds.</summary>
-internal static class Clock
+public static class Clock
 {
     public static double Now() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 

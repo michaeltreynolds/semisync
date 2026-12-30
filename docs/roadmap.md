@@ -20,6 +20,10 @@ The engine has only run for minutes at a time on one machine.
 
 ## 2. A tray application
 
+**Built, not yet used on real audio.** `src/SemiSync.Tray` implements the behaviour below. Still to
+do: run it on real devices, an installer, calibration from inside the app, and splitting the engine
+into a library (the tray application currently references the command-line project).
+
 The command line is fine for experiments and wrong for daily use. The intended behaviour:
 
 - **Idle by default.** It starts with Windows and does nothing. With no extra outputs in use,

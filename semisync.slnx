@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SemiSync/SemiSync.csproj" />
+    <Project Path="src/SemiSync.Tray/SemiSync.Tray.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SemiSync.Tests/SemiSync.Tests.csproj" />

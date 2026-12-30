@@ -35,6 +35,10 @@ PC's built-in wired speakers:
 | Two Bluetooth + wired | No underruns; within about 1.5 ms by microphone |
 | Live audiobook, Bluetooth + wired | Five minutes, no underruns or resyncs, in sync by ear |
 
+There is also a tray application with a device checklist. It builds and makes the right routing
+decisions in a dry run, but it has **not yet been used to play audio**; see
+[docs/usage.md](docs/usage.md#the-tray-application).
+
 The longest run so far is about six minutes, on one set of hardware. [docs/results.md](docs/results.md)
 has every run, including the ones that went wrong.
 

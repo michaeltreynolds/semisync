@@ -23,7 +23,12 @@ The build output is locked while `semisync` is running. Stop any running instanc
 - `src/SemiSync/Core`: the algorithm. No audio API, no real time; everything takes `now` as an
   argument. Keep it that way, because it is what makes the simulation tests possible.
 - `src/SemiSync/Audio`: Windows audio (WASAPI through NAudio), one thread per device.
+- `src/SemiSync/Routing`: which devices to offer and what to do for a given set of ticks. The
+  decision is a pure function with tests.
 - `src/SemiSync/Program.cs`, `Measurer.cs`: the command line and the microphone measurement loop.
+- `src/SemiSync.Tray`: the tray application. `Router` applies decisions; `--dry-run` and
+  `--snapshot file.png` let you check it without changing the user's audio or needing to see the screen.
+  Without `--dry-run` it changes the Windows default output, so ask first.
 - `tests/SemiSync.Tests`: simulation and unit tests for `Core`.
 - `tools/make-tune.ps1`: writes a test tune to a WAV file. WAV and CSV files are git-ignored.
 

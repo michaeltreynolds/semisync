@@ -4,6 +4,47 @@ The examples call the program `semisync`. From a checkout that is
 `dotnet run -c Release --project src/SemiSync --`, or the built file
 `src/SemiSync/bin/Release/net10.0/semisync.exe`.
 
+## The tray application
+
+`semisync-tray` puts an icon by the clock and otherwise stays out of the way.
+
+```
+dotnet run -c Release --project src/SemiSync.Tray
+```
+
+- **With nothing ticked it does nothing.** Windows plays to its normal output.
+- **When a Bluetooth playback device connects**, a small window lists the playback devices with a
+  tick box beside each. Clicking the icon opens the same window. Ticks take effect at once and are
+  remembered, so a ticked speaker is used again the next time it connects.
+- **One ticked device connected:** that device becomes the Windows output directly. Nothing sits
+  in between, so video stays in step.
+- **Two or more:** the virtual device becomes the Windows output and the engine plays to all the
+  ticked devices. This adds delay, so video will be out of step.
+- **None of the ticked devices connected:** the Windows output is put back to what it was.
+- **If the Windows output is changed some other way** while it is routing, for example from the
+  taskbar or by casting to a TV, it stops and stands aside until a tick is changed or another
+  Bluetooth device connects.
+
+The **Delay** box beside each device holds that device back, in milliseconds, when several play
+together. Wired devices start at 235 ms, which is roughly how far a Bluetooth speaker lags; adjust
+it by ear or take the figure from a [microphone calibration](#by-microphone) with the command-line
+tool.
+
+The icon's menu has **Start with Windows** and **Open log**. Settings are kept in
+`%APPDATA%\semisync\settings.json` and the log in `%LOCALAPPDATA%\semisync\tray.log`; once a
+minute while routing to several devices the log records each one's error, correction, underruns and
+resyncs.
+
+Playing on several devices needs a virtual device to capture from: it looks for "Voicemeeter Input",
+then "CABLE Input" (`SourcePatterns` in the settings file). Do not run it alongside another program
+that routes audio to the same speakers. Voicemeeter in particular holds its output devices
+exclusively, and the tray application will report that it could not open them.
+
+For testing: `--dry-run` shows and logs what it would do without changing anything,
+`--snapshot file.png` draws the device window to a picture and exits, `--devices file.txt` writes
+what Windows reports about every playback device, and `--settings` and `--log` point it at other
+files.
+
 ## Commands
 
 ### `semisync list`
